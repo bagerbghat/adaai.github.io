@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ADAMANTIUM AI — Inteligencia Competitiva B2B</title>
+  <title>ADAMANTIUM AI — B2B Competitive Intelligence</title>
   <style>
     :root { --bg:#0f172a; --card-bg:#1e293b; --accent:#38bdf8; --discord:#5865F2;
       --text:#f8fafc; --text-muted:#94a3b8; --border:#334155;
@@ -66,6 +66,9 @@
     button.btn-submit { grid-column:span 2; background:var(--success);
       color:#0f172a; font-weight:700; border:none; padding:14px;
       border-radius:6px; cursor:pointer; font-size:1rem; }
+    button.btn-secondary { background:var(--accent); color:#0f172a;
+      font-weight:600; border:none; padding:10px 14px; border-radius:6px;
+      cursor:pointer; font-size:0.9rem; margin-top:10px; }
     table { width:100%; border-collapse:collapse; font-size:0.9rem; }
     th { padding:12px; color:var(--text-muted); text-transform:uppercase;
       font-size:0.75rem; border-bottom:1px solid var(--border); text-align:left; }
@@ -91,132 +94,137 @@
     .footer-links a { color:var(--text-muted); text-decoration:none; cursor:pointer; }
     .footer-links a:hover { color:var(--accent); }
     .loading { opacity:0.6; pointer-events:none; }
-    #legal-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+    #legal-modal, #cookie-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%;
       background:rgba(0,0,0,0.8); z-index:2000; align-items:center; justify-content:center; }
-    #legal-modal .modal-box { background:var(--card-bg); border:1px solid var(--accent);
+    #legal-modal .modal-box, #cookie-modal .modal-box { background:var(--card-bg); border:1px solid var(--accent);
       padding:30px; border-radius:12px; max-width:640px; width:90%;
       max-height:80vh; overflow-y:auto; position:relative; }
-    #legal-modal .close-btn { position:absolute; top:12px; right:15px; background:none;
+    #legal-modal .close-btn, #cookie-modal .close-btn { position:absolute; top:12px; right:15px; background:none;
       border:none; color:var(--text); font-size:1.6rem; cursor:pointer; line-height:1; }
-    #modal-content h2 { margin-top:0; color:var(--accent); }
-    #modal-content p { line-height:1.6; color:var(--text); }
+    #modal-content h2, #cookie-content h2 { margin-top:0; color:var(--accent); }
+    #modal-content p, #cookie-content p { line-height:1.6; color:var(--text); }
+    /* COOKIE BANNER */
+    #cookie-banner { position:fixed; bottom:0; left:0; right:0; z-index:3000;
+      background:rgba(15,23,42,0.98); border-top:1px solid var(--accent);
+      padding:20px; display:none; box-shadow:0 -10px 30px rgba(0,0,0,0.5); }
+    #cookie-banner.show { display:block; }
+    #cookie-banner .cookie-inner { max-width:1000px; margin:0 auto;
+      display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+    #cookie-banner p { margin:0; color:var(--text); font-size:0.9rem; max-width:600px; }
+    #cookie-banner .cookie-btns { display:flex; gap:10px; flex-shrink:0; }
+    #cookie-banner button { padding:10px 20px; border-radius:6px; font-weight:700;
+      cursor:pointer; border:none; font-size:0.9rem; min-width:110px; }
+    #cookie-banner .btn-accept { background:var(--accent); color:#0f172a; }
+    #cookie-banner .btn-reject { background:transparent; color:var(--text); border:1px solid var(--border); }
+    #cookie-banner .btn-reject:hover { border-color:var(--accent); }
+    #cookie-banner .btn-prefs { background:transparent; color:var(--text-muted); border:none;
+      text-decoration:underline; min-width:auto; padding:10px 6px; font-weight:400; }
   </style>
 </head>
 <body>
 <div class="container">
   <div class="header">
-    <h1>🔍 ADAMANTIUM AI — Inteligencia Competitiva B2B</h1>
-    <p>Automatiza el rastreo de tus competidores y recibe análisis estratégicos en tiempo real.</p>
+    <h1>🔍 ADAMANTIUM AI — B2B Competitive Intelligence</h1>
+    <p>Automate competitor tracking and receive strategic insights in real time.</p>
   </div>
 
   <div class="floating-banner">
     <div>
-      <strong style="color:var(--accent);">⚖️ Garantía Legal y Transparencia B2B:</strong>
-      <span style="font-size:0.9rem; color:var(--text-muted);">72h de prueba sin compromiso y política de reembolso según plan.</span>
+      <strong style="color:var(--accent);">⚖️ Legal Guarantee & B2B Transparency:</strong>
+      <span style="font-size:0.9rem; color:var(--text-muted);">72-hour free trial with no commitment and a refund policy per plan.</span>
     </div>
-    <button type="button" onclick="openModal('terms')" style="background:var(--accent); border:none; color:#0f172a; padding:6px 12px; border-radius:6px; font-weight:600; cursor:pointer;">Ver Términos</button>
+    <button type="button" onclick="openModal('terms')" style="background:var(--accent); border:none; color:#0f172a; padding:6px 12px; border-radius:6px; font-weight:600; cursor:pointer;">View Terms</button>
   </div>
 
   <div class="card">
-    <h3 class="card-title">📱 Paso 1: Configurar canal de Discord</h3>
+    <h3 class="card-title">📱 Step 1: Set up your Discord channel</h3>
     <div class="tutorial-box">
       <ol class="steps-list">
-        <li>Abre <strong>Discord</strong> y crea un servidor o canal privado para tus alertas.</li>
-        <li>Haz clic en el icono de engranaje ⚙️ del canal ➔ <strong>Integraciones</strong> ➔ <strong>Webhooks</strong>.</li>
-        <li>Haz clic en <strong>Crear Webhook</strong> y pulsa <strong>Copiar URL de Webhook</strong>.</li>
+        <li>Open <strong>Discord</strong> and create a private server or channel for your alerts.</li>
+        <li>Click the ⚙️ gear icon on the channel → <strong>Integrations</strong> → <strong>Webhooks</strong>.</li>
+        <li>Click <strong>Create Webhook</strong> and then <strong>Copy Webhook URL</strong>.</li>
       </ol>
     </div>
   </div>
 
   <div class="card">
-    <h3 class="card-title">⚡ Paso 2: Activar Prueba Gratuita (72 Horas)</h3>
+    <h3 class="card-title">⚡ Step 2: Start your 72-hour free trial</h3>
     <form id="target-form" class="form-grid">
       <div>
-        <div class="label-container"><label>Tu Empresa / Cliente</label>
-          <span class="info-icon" tabindex="0">i<span class="tooltip-text">Nombre de tu organización para identificar los reportes enviados.</span></span>
+        <div class="label-container"><label>Your Company / Client</label>
+          <span class="info-icon" tabindex="0">i<span class="tooltip-text">Your organization name to identify the reports we send.</span></span>
         </div>
-        <input type="text" id="client_name" placeholder="ej. Mi Empresa SaaS" required>
+        <input type="text" id="client_name" placeholder="e.g. My SaaS Company" required>
       </div>
       <div>
-        <div class="label-container"><label>Email de Contacto</label>
-          <span class="info-icon" tabindex="0">i<span class="tooltip-text">Lo usamos para vincular tu pago y enviarte avisos. Nunca lo compartimos con terceros.</span></span>
+        <div class="label-container"><label>Contact Email</label>
+          <span class="info-icon" tabindex="0">i<span class="tooltip-text">We use it to link your payment and send you notices. We never share it with third parties.</span></span>
         </div>
-        <input type="email" id="client_email" placeholder="tu@empresa.com" required>
+        <input type="email" id="client_email" placeholder="you@company.com" required>
       </div>
       <div>
-        <div class="label-container"><label>Dominio Competidor</label>
-          <span class="info-icon" tabindex="0">i<span class="tooltip-text">El dominio web principal de la empresa que deseas monitorizar (ej: stripe.com).</span></span>
-        </div>
-        <input type="text" id="domain" placeholder="ej. stripe.com" required>
-      </div>
-      <div>
-        <div class="label-container"><label>Vector de Análisis</label>
-          <span class="info-icon" tabindex="0">i<span class="tooltip-text">Define con tus palabras qué quieres vigilar (ej: 'precios y comisiones', 'nuevas contrataciones').</span></span>
-        </div>
-        <input type="text" id="vector_name" placeholder="ej. Precios y comisiones" required>
-      </div>
-      <div>
-        <div class="label-container"><label>Ruta Web</label>
-          <span class="info-icon" tabindex="0">i<span class="tooltip-text">La sección exacta de la web a vigilar (ej: /pricing, /careers, /changelog).</span></span>
-        </div>
-        <input type="text" id="path" placeholder="/es/pricing" required>
-      </div>
-      <div>
-        <div class="label-container"><label>Webhook de Discord</label>
-          <span class="info-icon" tabindex="0">i<span class="tooltip-text">El enlace único que copiaste en el Paso 1. Ahí llegarán tus alertas.</span></span>
+        <div class="label-container"><label>Discord Webhook</label>
+          <span class="info-icon" tabindex="0">i<span class="tooltip-text">The unique link you copied in Step 1. Your alerts will arrive there.</span></span>
         </div>
         <input type="url" id="webhook_url" placeholder="https://discord.com/api/webhooks/..." required>
       </div>
-      <button type="submit" class="btn-submit">Iniciar Prueba Gratuita de 72 Horas</button>
+      <div class="full-width" style="margin-top:8px;">
+        <strong style="color:var(--accent); font-size:0.95rem;">Competitors to monitor</strong>
+        <p style="color:var(--text-muted); font-size:0.8rem; margin:4px 0 12px 0;">Add up to 10 competitors in the trial (up to 50 on paid plans).</p>
+      </div>
+      <div id="monitors-container" class="full-width" style="display:flex; flex-direction:column; gap:16px;"></div>
+      <button type="button" class="btn-secondary full-width" onclick="addMonitorBlock()">+ Add another competitor</button>
+      <button type="submit" class="btn-submit">Start 72-Hour Free Trial</button>
     </form>
   </div>
 
   <div class="card">
-    <h3 class="card-title">💳 Paso 3: Planes y Suscripciones</h3>
+    <h3 class="card-title">💳 Step 3: Plans & Subscriptions</h3>
     <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:20px;">
-      Evita el bloqueo de tus monitores tras las 72h de prueba contratando un plan profesional:
+      Avoid your monitors being blocked after the 72-hour trial by subscribing to a professional plan:
     </p>
     <div class="plans-grid">
       <div class="plan-card">
-        <h3>Plan Mensual</h3>
-        <div class="plan-price">800 € <span style="font-size:0.85rem; color:var(--text-muted);">/mes · IVA incluido</span></div>
-        <p style="color:var(--text-muted); font-size:0.85rem;">Renovación mensual. Cancela cuando quieras.</p>
-        <button type="button" class="btn-pay" onclick="startCheckout('monthly')" id="btn-monthly">Contratar Mensual</button>
+        <h3>Monthly Plan</h3>
+        <div class="plan-price">300 USD <span style="font-size:0.85rem; color:var(--text-muted);">/month + TAX</span></div>
+        <p style="color:var(--text-muted); font-size:0.85rem;">Monthly renewal. Cancel anytime.</p>
+        <button type="button" class="btn-pay" onclick="startCheckout('monthly')" id="btn-monthly">Subscribe Monthly</button>
       </div>
       <div class="plan-card featured">
-        <h3>Plan Anual</h3>
-        <div class="plan-price">9.600 € <span style="font-size:0.85rem; color:var(--text-muted);">/año · IVA incluido</span></div>
-        <p style="color:var(--text-muted); font-size:0.85rem;">Pago único anual para continuidad absoluta.</p>
-        <button type="button" class="btn-pay" onclick="startCheckout('annual')" id="btn-annual">Contratar Anual</button>
+        <h3>Annual Plan</h3>
+        <div class="plan-price">3,000 USD <span style="font-size:0.85rem; color:var(--text-muted);">/year + TAX</span></div>
+        <p style="color:var(--text-muted); font-size:0.85rem;">10 months, 2 free. Full continuity.</p>
+        <button type="button" class="btn-pay" onclick="startCheckout('annual')" id="btn-annual">Subscribe Annual</button>
       </div>
     </div>
     <p style="color:var(--warning); font-size:0.8rem; margin-top:16px;" id="stripe-warning"></p>
   </div>
 
   <div class="card">
-    <h3 class="card-title">📊 Estado de tus Monitores</h3>
+    <h3 class="card-title">📊 Your Monitor Status</h3>
     <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:12px;">
-      Introduce tu email para cargar tus monitores:
+      Enter your email to load your monitors:
     </p>
     <div style="display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap;">
-      <input type="email" id="lookup_email" placeholder="tu@empresa.com" style="flex:1; min-width:200px;">
-      <button type="button" class="btn-action" style="background:var(--accent); color:#0f172a; padding:12px 20px;" onclick="loadMyMonitors()">Cargar</button>
+      <input type="email" id="lookup_email" placeholder="you@company.com" style="flex:1; min-width:200px;">
+      <button type="button" class="btn-action" style="background:var(--accent); color:#0f172a; padding:12px 20px;" onclick="loadMyMonitors()">Load</button>
     </div>
     <table>
-      <thead><tr><th>Competidor</th><th>Vector</th><th>Ruta</th><th>Estado</th><th>Acciones</th></tr></thead>
+      <thead><tr><th>Competitor</th><th>Vector</th><th>Path</th><th>Status</th><th>Actions</th></tr></thead>
       <tbody id="targets-table">
-        <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Carga tus monitores con tu email.</td></tr>
+        <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Load your monitors with your email.</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="footer">
     <div class="footer-links">
-      <a onclick="openModal('legal')">Aviso Legal</a>
-      <a onclick="openModal('terms')">Términos, Cancelaciones y Reembolsos</a>
-      <a onclick="openModal('privacy')">Política de Privacidad</a>
+      <a onclick="openModal('legal')">Legal Notice</a>
+      <a onclick="openModal('terms')">Terms, Cancellations & Refunds</a>
+      <a onclick="openModal('privacy')">Privacy Policy</a>
+      <a onclick="openCookieModal()">Cookie Policy</a>
     </div>
-    <p>&copy; 2026 ADAMANTIUM AI. Todos los derechos reservados.</p>
+    <p>&copy; 2026 ADAMANTIUM AI. All rights reserved.</p>
   </div>
 </div>
 
@@ -227,11 +235,27 @@
   </div>
 </div>
 
+<div id="cookie-modal">
+  <div class="modal-box">
+    <button type="button" class="close-btn" onclick="closeCookieModal()">×</button>
+    <div id="cookie-content"></div>
+  </div>
+</div>
+
+<div id="cookie-banner">
+  <div class="cookie-inner">
+    <p>We use cookies to operate our service and, if you consent, to analyze traffic. You can accept, reject, or customize your preferences.</p>
+    <div class="cookie-btns">
+      <button type="button" class="btn-reject" onclick="rejectCookies()">Reject</button>
+      <button type="button" class="btn-prefs" onclick="openCookieModal()">Preferences</button>
+      <button type="button" class="btn-accept" onclick="acceptCookies()">Accept</button>
+    </div>
+  </div>
+</div>
+
 <script>
 /* ============================================================
-   ⚙️ CONFIGURACIÓN — SOLO TOCA LOS VALORES ENTRE COMILLAS
-   No añadas comillas dobles (") dentro de los valores.
-   No añadas saltos de línea dentro de un valor.
+   ⚙️ CONFIGURATION — ONLY EDIT VALUES BETWEEN QUOTES
    ============================================================ */
 const CONFIG = {
   SUPABASE_PROJECT_REF: "tjsywodxdwipsfsmiclr",
@@ -239,7 +263,7 @@ const CONFIG = {
   EMPRESA: {
     nombre: "Moisés Rincón - ADAMANTIUM AI",
     nif: "61320632X",
-    email: "bagerbghat@gmail.com",
+    email: "adaaigithub@gmail.com",
     direccion: "Calle Mejía Lequerica, 21, Madrid, España",
   },
 
@@ -248,18 +272,84 @@ const CONFIG = {
     annual: "https://buy.stripe.com/9B6bJ14Bufrd2ub6PE7g401",
   },
 
-  LEGAL_LAST_UPDATE: "15/11/2026",
+  LEGAL_LAST_UPDATE: "03/12/2026",
+
+  TRIAL_MAX_MONITORS: 10,
+  PAID_MAX_MONITORS: 50,
 };
 /* ============================================================
    NO TOQUES A PARTIR DE AQUÍ
    ============================================================ */
 
-// Blindaje: si CONFIG tiene un error de sintaxis, este bloque no se ejecuta
-// y el navegador lo dirá en consola. Aun así, los onclick ya están en HTML.
 const FUNCTIONS_URL = `https://${CONFIG.SUPABASE_PROJECT_REF}.supabase.co/functions/v1`;
 
+/* ------------------------------------------------------------
+   MONITOR BLOCKS — numeración consecutiva real
+   ------------------------------------------------------------ */
+function renumberBlocks() {
+  const blocks = document.querySelectorAll('.monitor-block');
+  blocks.forEach((block, idx) => {
+    const n = idx + 1;
+    const title = block.querySelector('.monitor-title');
+    if (title) title.textContent = `Competitor #${n}`;
+    // El primer bloque no se puede eliminar; los demás sí
+    const removeBtn = block.querySelector('.btn-remove-block');
+    if (removeBtn) removeBtn.style.display = n === 1 ? 'none' : 'inline-block';
+  });
+}
+
+function monitorBlockHTML() {
+  return `
+    <div class="monitor-block" style="border:1px solid var(--border); border-radius:8px; padding:16px; background:#0f172a;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <strong class="monitor-title" style="color:var(--accent); font-size:0.9rem;">Competitor #1</strong>
+        <button type="button" class="btn-action btn-delete btn-remove-block" onclick="removeMonitorBlock(this)">Remove</button>
+      </div>
+      <div class="form-grid">
+        <div>
+          <div class="label-container"><label>Competitor Domain</label>
+            <span class="info-icon" tabindex="0">i<span class="tooltip-text">The main website domain of the company you want to monitor (e.g. stripe.com).</span></span>
+          </div>
+          <input type="text" class="m-domain" placeholder="e.g. stripe.com" required>
+        </div>
+        <div>
+          <div class="label-container"><label>Analysis Vector</label>
+            <span class="info-icon" tabindex="0">i<span class="tooltip-text">Describe in your own words what you want to watch (e.g. 'pricing and fees', 'new hires').</span></span>
+          </div>
+          <input type="text" class="m-vector" placeholder="e.g. Pricing and fees" required>
+        </div>
+        <div>
+          <div class="label-container"><label>Web Path</label>
+            <span class="info-icon" tabindex="0">i<span class="tooltip-text">The exact section of the website to watch (e.g. /pricing, /careers, /changelog).</span></span>
+          </div>
+          <input type="text" class="m-path" placeholder="/en/pricing" required>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function addMonitorBlock() {
+  const container = document.getElementById('monitors-container');
+  if (container.children.length >= CONFIG.TRIAL_MAX_MONITORS) {
+    alert(`Trial allows up to ${CONFIG.TRIAL_MAX_MONITORS} competitors. Subscribe to a paid plan for up to ${CONFIG.PAID_MAX_MONITORS}.`);
+    return;
+  }
+  container.insertAdjacentHTML('beforeend', monitorBlockHTML());
+  renumberBlocks();
+}
+
+function removeMonitorBlock(btn) {
+  const block = btn.closest('.monitor-block');
+  if (!block) return;
+  block.remove();
+  renumberBlocks();
+}
+
 document.addEventListener('DOMContentLoaded', () => {
-  // Aviso de pago no configurado
+  // Add first monitor block
+  addMonitorBlock();
+
   const warn = document.getElementById('stripe-warning');
   const btnM = document.getElementById('btn-monthly');
   const btnA = document.getElementById('btn-annual');
@@ -267,7 +357,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const hasAnnual = CONFIG.STRIPE_CHECKOUT && CONFIG.STRIPE_CHECKOUT.annual;
 
   if (!hasMonthly && !hasAnnual) {
-    if (warn) warn.textContent = "ℹ️ Los pagos aún no están activos. Cuando estén configurados, los botones funcionarán automáticamente.";
+    if (warn) warn.textContent = "ℹ️ Payments are not active yet. Once configured, the buttons will work automatically.";
     if (btnM) btnM.disabled = true;
     if (btnA) btnA.disabled = true;
   } else {
@@ -275,7 +365,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!hasAnnual && btnA) btnA.disabled = true;
   }
 
-  // Tooltips: cerrar al clic fuera
   document.querySelectorAll('.info-icon').forEach(icon => {
     icon.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -283,7 +372,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Formulario
   const form = document.getElementById('target-form');
   if (form) {
     form.addEventListener('submit', async (e) => {
@@ -291,71 +379,103 @@ document.addEventListener('DOMContentLoaded', () => {
       const btn = form.querySelector('button[type="submit"]');
       if (!btn) return;
       btn.classList.add('loading');
-      btn.textContent = 'Enviando...';
+      btn.textContent = 'Sending...';
 
-      const payload = {
-        client_name: document.getElementById('client_name').value.trim(),
-        client_email: document.getElementById('client_email').value.trim(),
-        domain: document.getElementById('domain').value.trim(),
-        vector_name: document.getElementById('vector_name').value.trim(),
-        path: document.getElementById('path').value.trim(),
-        webhook_url: document.getElementById('webhook_url').value.trim(),
-      };
+      const client_name = document.getElementById('client_name').value.trim();
+      const client_email = document.getElementById('client_email').value.trim();
+      const webhook_url = document.getElementById('webhook_url').value.trim();
 
-      try {
-        const res = await fetch(`${FUNCTIONS_URL}/create-monitor`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || 'Error al registrar');
-        alert('¡Prueba iniciada! Acceso concedido por 72 horas.');
-        form.reset();
-        document.getElementById('lookup_email').value = payload.client_email;
-        loadMyMonitors();
-      } catch (err) {
-        alert('Error: ' + err.message);
-      } finally {
-        btn.classList.remove('loading');
-        btn.textContent = 'Iniciar Prueba Gratuita de 72 Horas';
+      const blocks = document.querySelectorAll('.monitor-block');
+      const monitors = [];
+      for (const b of blocks) {
+        const domain = b.querySelector('.m-domain').value.trim();
+        const vector_name = b.querySelector('.m-vector').value.trim();
+        const path = b.querySelector('.m-path').value.trim();
+        if (domain && vector_name && path) {
+          monitors.push({ domain, vector_name, path });
+        }
       }
+
+      if (monitors.length === 0) {
+        alert('Please add at least one competitor.');
+        btn.classList.remove('loading');
+        btn.textContent = 'Start 72-Hour Free Trial';
+        return;
+      }
+
+      let okCount = 0;
+      let errors = [];
+      for (const m of monitors) {
+        try {
+          const res = await fetch(`${FUNCTIONS_URL}/create-monitor`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              client_name,
+              client_email,
+              webhook_url,
+              domain: m.domain,
+              vector_name: m.vector_name,
+              path: m.path,
+            }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || 'Registration error');
+          okCount++;
+        } catch (err) {
+          errors.push(`${m.domain}: ${err.message}`);
+        }
+      }
+
+      if (okCount > 0) {
+        alert(`Trial started for ${okCount} competitor(s). Access granted for 72 hours.`);
+        form.reset();
+        document.getElementById('monitors-container').innerHTML = '';
+        addMonitorBlock();
+        document.getElementById('lookup_email').value = client_email;
+        loadMyMonitors();
+      }
+      if (errors.length > 0) {
+        alert('Some monitors failed:\n' + errors.join('\n'));
+      }
+
+      btn.classList.remove('loading');
+      btn.textContent = 'Start 72-Hour Free Trial';
     });
   }
 });
 
-// Cerrar tooltip al hacer clic fuera
 document.addEventListener('click', () => {
   document.querySelectorAll('.info-icon.active').forEach(el => el.classList.remove('active'));
 });
 
-// --- CARGAR MONITORES ---
+// --- LOAD MONITORS ---
 async function loadMyMonitors() {
   const emailInput = document.getElementById('lookup_email');
   const tableBody = document.getElementById('targets-table');
   if (!emailInput || !tableBody) return;
   const email = emailInput.value.trim().toLowerCase();
-  if (!email) { alert('Introduce tu email'); return; }
+  if (!email) { alert('Please enter your email'); return; }
 
-  tableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Cargando...</td></tr>`;
+  tableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Loading...</td></tr>`;
 
   try {
     const res = await fetch(`${FUNCTIONS_URL}/list-monitors?email=${encodeURIComponent(email)}`);
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || 'Error al cargar');
+    if (!res.ok) throw new Error(data.error || 'Loading error');
     if (!data.monitors || data.monitors.length === 0) {
-      tableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No tienes monitores con este email.</td></tr>`;
+      tableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No monitors found for this email.</td></tr>`;
       return;
     }
     const now = new Date();
     tableBody.innerHTML = data.monitors.map(t => {
       const isExpired = t.plan_type === 'trial' && t.expires_at && new Date(t.expires_at) < now;
       const badge = !t.is_active
-        ? `<span class="badge badge-expired">Inactivo</span>`
+        ? `<span class="badge badge-expired">Inactive</span>`
         : (isExpired
-          ? `<span class="badge badge-expired">Prueba Expirada</span>`
+          ? `<span class="badge badge-expired">Trial Expired</span>`
           : (t.plan_type === 'trial'
-            ? `<span class="badge badge-trial">Prueba 72h</span>`
+            ? `<span class="badge badge-trial">72h Trial</span>`
             : `<span class="badge badge-active">${t.plan_type}</span>`));
       return `<tr>
         <td><strong>${t.domain}</strong></td>
@@ -363,9 +483,9 @@ async function loadMyMonitors() {
         <td><code>${t.path || ''}</code></td>
         <td>${badge}</td>
         <td>
-          <button type="button" class="btn-action" onclick="movePriority(${t.id}, ${t.priority}, 'up')" title="Subir prioridad">↑</button>
-          <button type="button" class="btn-action" onclick="movePriority(${t.id}, ${t.priority}, 'down')" title="Bajar prioridad">↓</button>
-          <button type="button" class="btn-action btn-delete" onclick="deleteMonitor(${t.id})">Eliminar</button>
+          <button type="button" class="btn-action" onclick="movePriority(${t.id}, ${t.priority}, 'up')" title="Move up">↑</button>
+          <button type="button" class="btn-action" onclick="movePriority(${t.id}, ${t.priority}, 'down')" title="Move down">↓</button>
+          <button type="button" class="btn-action btn-delete" onclick="deleteMonitor(${t.id})">Delete</button>
         </td>
       </tr>`;
     }).join('');
@@ -374,9 +494,9 @@ async function loadMyMonitors() {
   }
 }
 
-// --- ACCIONES ---
+// --- ACTIONS ---
 async function deleteMonitor(id) {
-  if (!confirm('¿Eliminar este monitor?')) return;
+  if (!confirm('Delete this monitor?')) return;
   const email = document.getElementById('lookup_email').value.trim().toLowerCase();
   try {
     const res = await fetch(`${FUNCTIONS_URL}/delete-monitor`, {
@@ -384,7 +504,7 @@ async function deleteMonitor(id) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id, email }),
     });
-    if (!res.ok) throw new Error('Error al eliminar');
+    if (!res.ok) throw new Error('Delete error');
     loadMyMonitors();
   } catch (err) { alert(err.message); }
 }
@@ -406,43 +526,59 @@ async function movePriority(id, current, direction) {
 function startCheckout(plan) {
   const url = CONFIG.STRIPE_CHECKOUT && CONFIG.STRIPE_CHECKOUT[plan];
   if (!url) {
-    alert("ℹ️ El pago aún no está disponible. Estamos terminando de configurarlo. Vuelve pronto.");
+    alert("ℹ️ Payment is not available yet. We are finishing the setup. Check back soon.");
     return;
   }
   window.location.href = url;
 }
 
-// --- MODALES LEGALES ---
+// --- LEGAL MODALS ---
 function legalText(type) {
   const E = CONFIG.EMPRESA;
   const fecha = CONFIG.LEGAL_LAST_UPDATE;
   if (type === 'legal') {
-    return `<h2>Aviso Legal</h2>
-      <p>© 2026 ADAMANTIUM AI. Todos los derechos reservados.</p>
-      <p><strong>Titular:</strong> ${E.nombre}<br>
+    return `<h2>Legal Notice</h2>
+      <p>© 2026 ADAMANTIUM AI. All rights reserved.</p>
+      <p><strong>Owner:</strong> ${E.nombre}<br>
       <strong>NIF:</strong> ${E.nif}<br>
-      <strong>Email de contacto:</strong> ${E.email}<br>
-      <strong>Dirección:</strong> ${E.direccion}</p>
-      <p>Servicio automatizado de inteligencia competitiva B2B. El acceso y uso de esta plataforma implica la aceptación de los presentes términos.</p>
-      <p><em>Última actualización: ${fecha}</em></p>`;
+      <strong>Contact email:</strong> ${E.email}<br>
+      <strong>Address:</strong> ${E.direccion}</p>
+      <p>Automated B2B competitive intelligence service. Accessing and using this platform implies acceptance of these terms.</p>
+      <p><em>Last updated: ${fecha}</em></p>`;
   }
   if (type === 'terms') {
-    return `<h2>Términos, Cancelaciones y Reembolsos</h2>
-      <p>© 2026 ADAMANTIUM AI. Todos los derechos reservados.</p>
-      <p><strong>1. Prueba gratuita:</strong> 72 horas desde el registro, gestionada automáticamente. Al finalizar, el servicio se suspende salvo contratación de un plan.</p>
-      <p><strong>2. Plan mensual (800 €/mes, IVA incluido):</strong> Renovación automática. Cancelable en cualquier momento desde el portal de Stripe. El servicio se mantiene hasta el final del periodo pagado. No se reembolsan meses parciales salvo error técnico demostrable.</p>
-      <p><strong>3. Plan anual (9.600 €/año, IVA incluido):</strong> Derecho de desistimiento de 14 días naturales desde el pago (reembolso íntegro). Pasados los 14 días, no reembolsable.</p>
-      <p><strong>4. Responsabilidad:</strong> Las alertas se generan con IA sobre datos públicos. No garantizamos la exactitud absoluta de la fuente original ni el uso que el cliente haga de la información.</p>
-      <p><em>Última actualización: ${fecha}</em></p>`;
+    return `<h2>Terms, Cancellations & Refunds</h2>
+      <p>© 2026 ADAMANTIUM AI. All rights reserved.</p>
+      <p><strong>1. Free trial:</strong> 72 hours from registration, managed automatically. At the end, the service is suspended unless a plan is purchased.</p>
+      <p><strong>2. Monthly plan (300 USD/month + TAX):</strong> Automatic renewal. Cancel anytime from the Stripe portal. Service remains until the end of the paid period. No refunds for partial months except proven technical error.</p>
+      <p><strong>3. Annual plan (3,000 USD/year + TAX):</strong> Right of withdrawal for 14 calendar days from payment (full refund). After 14 days, non-refundable.</p>
+      <p><strong>4. Liability:</strong> Alerts are generated by AI over public data. We do not guarantee the absolute accuracy of the original source or the client's use of the information.</p>
+      <p><em>Last updated: ${fecha}</em></p>`;
   }
-  return `<h2>Política de Privacidad</h2>
-    <p>© 2026 ADAMANTIUM AI. Todos los derechos reservados.</p>
-    <p><strong>Datos tratados:</strong> nombre de empresa, email, dominios monitorizados y webhooks de Discord.</p>
-    <p><strong>Finalidad:</strong> prestar el servicio de alertas y gestionar la facturación.</p>
-    <p><strong>Base legal:</strong> ejecución de contrato (RGPD art. 6.1.b) e interés legítimo (art. 6.1.f).</p>
-    <p><strong>Destinatarios:</strong> Stripe (pagos) y Supabase (alojamiento). No cedemos datos a terceros salvo obligación legal.</p>
-    <p><strong>Derechos:</strong> puedes ejercer acceso, rectificación, supresión y portabilidad escribiendo a ${E.email}.</p>
-    <p><em>Última actualización: ${fecha}</em></p>`;
+  return `<h2>Privacy Policy</h2>
+    <p>© 2026 ADAMANTIUM AI. All rights reserved.</p>
+    <p><strong>Data processed:</strong> company name, email, monitored domains, and Discord webhooks.</p>
+    <p><strong>Purpose:</strong> to provide the alert service and manage billing.</p>
+    <p><strong>Legal basis:</strong> performance of a contract (GDPR art. 6.1.b) and legitimate interest (art. 6.1.f).</p>
+    <p><strong>Recipients:</strong> Stripe (payments) and Supabase (hosting). We do not share data with third parties except as required by law.</p>
+    <p><strong>Rights:</strong> you can exercise access, rectification, erasure, and portability by writing to ${E.email}.</p>
+    <p><em>Last updated: ${fecha}</em></p>`;
+}
+
+function cookieText() {
+  const E = CONFIG.EMPRESA;
+  const fecha = CONFIG.LEGAL_LAST_UPDATE;
+  return `<h2>Cookie Policy</h2>
+    <p>© 2026 ADAMANTIUM AI. All rights reserved.</p>
+    <p><strong>What are cookies?</strong> Cookies are small text files stored on your device when you visit a website. They help the site function and, if you consent, allow us to analyze traffic.</p>
+    <p><strong>What cookies do we use?</strong></p>
+    <ul>
+      <li><strong>Strictly necessary:</strong> required for the site and payment process to work. These do not require consent.</li>
+      <li><strong>Analytics (optional):</strong> if you accept, we may use tools to understand how visitors use the site. These require your prior consent.</li>
+    </ul>
+    <p><strong>How to manage them:</strong> you can accept, reject, or change your preferences at any time from the cookie banner or by writing to ${E.email}.</p>
+    <p><strong>Third parties:</strong> Stripe may set cookies for payment security and fraud prevention. See Stripe's cookie policy for details.</p>
+    <p><em>Last updated: ${fecha}</em></p>`;
 }
 
 function openModal(type) {
@@ -456,12 +592,60 @@ function closeModal() {
   const modal = document.getElementById('legal-modal');
   if (modal) modal.style.display = 'none';
 }
+
+function openCookieModal() {
+  const modal = document.getElementById('cookie-modal');
+  const content = document.getElementById('cookie-content');
+  if (!modal || !content) return;
+  content.innerHTML = cookieText();
+  modal.style.display = 'flex';
+}
+function closeCookieModal() {
+  const modal = document.getElementById('cookie-modal');
+  if (modal) modal.style.display = 'none';
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   const modal = document.getElementById('legal-modal');
   if (modal) {
     modal.addEventListener('click', (e) => {
       if (e.target.id === 'legal-modal') closeModal();
     });
+  }
+  const cmodal = document.getElementById('cookie-modal');
+  if (cmodal) {
+    cmodal.addEventListener('click', (e) => {
+      if (e.target.id === 'cookie-modal') closeCookieModal();
+    });
+  }
+});
+
+// --- COOKIE CONSENT (AEPD-compliant: block before consent) ---
+function getCookieConsent() {
+  return localStorage.getItem('cookie_consent');
+}
+function setCookieConsent(value) {
+  localStorage.setItem('cookie_consent', value);
+  localStorage.setItem('cookie_consent_date', new Date().toISOString());
+}
+function acceptCookies() {
+  setCookieConsent('accepted');
+  document.getElementById('cookie-banner').classList.remove('show');
+  loadNonEssentialScripts();
+}
+function rejectCookies() {
+  setCookieConsent('rejected');
+  document.getElementById('cookie-banner').classList.remove('show');
+}
+function loadNonEssentialScripts() {
+  // Aquí cargarías analítica si la tuvieras. Stripe se carga solo al hacer checkout.
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const consent = getCookieConsent();
+  if (!consent) {
+    document.getElementById('cookie-banner').classList.add('show');
+  } else if (consent === 'accepted') {
+    loadNonEssentialScripts();
   }
 });
 </script>

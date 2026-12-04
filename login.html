@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — ADAMANTIUM AI</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center;
+      min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px;
+      padding: 32px; width: 100%; max-width: 400px; box-sizing: border-box; }
+    h1 { font-size: 1.5rem; margin-top: 0; color: #38bdf8; }
+    input { width: 100%; padding: 12px; margin-bottom: 12px; border-radius: 6px;
+      border: 1px solid #334155; background: #0f172a; color: #f8fafc; box-sizing: border-box; font-size: 0.95rem; }
+    button { width: 100%; padding: 12px; background: #38bdf8; color: #0f172a;
+      font-weight: 700; border: none; border-radius: 6px; cursor: pointer; font-size: 1rem; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .error { color: #ef4444; font-size: 0.9rem; margin-bottom: 12px; }
+    .success { color: #22c55e; font-size: 0.9rem; margin-bottom: 12px; }
+    .toggle { font-size: 0.85rem; color: #94a3b8; margin-top: 16px; }
+    .toggle a { color: #38bdf8; cursor: pointer; text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1 id="title">Sign in to your dashboard</h1>
+    <div id="msg"></div>
+    <form id="auth-form">
+      <input type="email" id="email" placeholder="Email" required autocomplete="email">
+      <input type="password" id="password" placeholder="Password" required autocomplete="current-password" minlength="6">
+      <button type="submit" id="submit-btn">Sign in</button>
+    </form>
+    <p class="toggle">
+      <span id="toggle-text">Don't have an account?</span>
+      <a id="toggle-link">Sign up</a>
+    </p>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+    // ⚠️ REEMPLAZA ESTOS DOS VALORES CON LOS TUYOS (Project Settings > API)
+    const SUPABASE_URL = 'https://tjsywodxdwipsfsmiclr.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRqc3l3b2R4ZHdpcHNmc21pY2xyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMwOTIwMjMsImV4cCI6MjEwODY2ODAyM30.KLOrp0Z-u3t5yXhMvqKhGzQ9wZB6jwohS9nhmX9juAc';
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let mode = 'signin';
+
+    const form = document.getElementById('auth-form');
+    const msg = document.getElementById('msg');
+    const submitBtn = document.getElementById('submit-btn');
+    const title = document.getElementById('title');
+    const toggleText = document.getElementById('toggle-text');
+    const toggleLink = document.getElementById('toggle-link');
+    const passwordInput = document.getElementById('password');
+
+    toggleLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      mode = mode === 'signin' ? 'signup' : 'signin';
+      if (mode === 'signup') {
+        title.textContent = 'Create your account';
+        submitBtn.textContent = 'Sign up';
+        toggleText.textContent = 'Already have an account?';
+        toggleLink.textContent = 'Sign in';
+        passwordInput.autocomplete = 'new-password';
+      } else {
+        title.textContent = 'Sign in to your dashboard';
+        submitBtn.textContent = 'Sign in';
+        toggleText.textContent = "Don't have an account?";
+        toggleLink.textContent = 'Sign up';
+        passwordInput.autocomplete = 'current-password';
+      }
+      msg.innerHTML = '';
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      msg.innerHTML = '';
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      try {
+        if (mode === 'signup') {
+          const { error } = await supabase.auth.signUp({ email, password });
+          if (error) throw error;
+          msg.innerHTML = '<div class="success">Account created. Check your email to confirm, then sign in.</div>';
+          mode = 'signin';
+          title.textContent = 'Sign in to your dashboard';
+          submitBtn.textContent = 'Sign in';
+          toggleText.textContent = "Don't have an account?";
+          toggleLink.textContent = 'Sign up';
+        } else {
+          const { error } = await supabase.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          window.location.href = '/dashboard.html';
+        }
+      } catch (err) {
+        msg.innerHTML = `<div class="error">${err.message}</div>`;
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    // Si ya hay sesión activa, redirigir al dashboard
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) window.location.href = '/dashboard.html';
+    });
+  </script>
+</body>
+</html>

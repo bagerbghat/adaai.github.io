@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — ADAMANTIUM AI</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; box-sizing: border-box; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+    .header h1 { color: #38bdf8; margin: 0; font-size: 1.5rem; }
+    .user-info { color: #94a3b8; font-size: 0.85rem; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 24px; margin-bottom: 20px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 800px; }
+    th { text-align: left; padding: 10px; color: #94a3b8; text-transform: uppercase; font-size: 0.75rem; border-bottom: 1px solid #334155; }
+    td { padding: 10px; border-bottom: 1px solid #334155; vertical-align: middle; }
+    input, select { background: #0f172a; color: #f8fafc; border: 1px solid #334155; padding: 8px; border-radius: 6px; font-size: 0.85rem; width: 100%; box-sizing: border-box; }
+    button { background: #38bdf8; color: #0f172a; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem; margin-right: 4px; }
+    button.danger { background: #ef4444; color: white; }
+    .btn-logout { background: #334155; color: #f8fafc; }
+    .msg { margin-top: 10px; font-size: 0.9rem; }
+    .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+    .badge-trial { background: rgba(245,158,11,0.2); color: #f59e0b; }
+    .badge-active { background: rgba(34,197,94,0.2); color: #22c55e; }
+    .badge-expired { background: rgba(239,68,68,0.2); color: #ef4444; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>Your Monitors</h1>
+        <div class="user-info" id="user-info">Loading...</div>
+      </div>
+      <button class="btn-logout" id="logout-btn">Log out</button>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0; font-size:1.1rem;">Monitoring settings</h2>
+      <p style="color:#94a3b8; font-size:0.85rem;">
+        Configure the exact time and frequency for each monitor. Checks are limited to 10 per day per URL.
+        Data is retained for 90 days after your plan expires.
+      </p>
+      <table id="monitors-table">
+        <thead>
+          <tr>
+            <th>Domain</th>
+            <th>Path</th>
+            <th>Vector</th>
+            <th>Preferred Time</th>
+            <th>Timezone</th>
+            <th>Max checks/day</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="8" style="text-align:center; color:#94a3b8;">Loading...</td></tr>
+        </tbody>
+      </table>
+      <div id="msg" class="msg"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+    // ⚠️ REEMPLAZA ESTOS DOS VALORES CON LOS TUYOS
+    const SUPABASE_URL = 'https://tjsywodxdwipsfsmiclr.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRqc3l3b2R4ZHdpcHNmc21pY2xyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMwOTIwMjMsImV4cCI6MjEwODY2ODAyM30.KLOrp0Z-u3t5yXhMvqKhGzQ9wZB6jwohS9nhmX9juAc';
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // Proteger la página
+    supabase.auth.getSession().then(({ data }) => {
+      if (!data.session) window.location.href = '/login.html';
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+      await supabase.auth.signOut();
+      window.location.href = '/login.html';
+    });
+
+    async function loadMonitors() {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) { window.location.href = '/login.html'; return; }
+
+      document.getElementById('user-info').textContent = user.email;
+
+      const { data, error } = await supabase
+        .from('monitored_targets')
+        .select('*')
+        .eq('client_email', user.email)
+        .order('priority', { ascending: true });
+
+      const tbody = document.querySelector('#monitors-table tbody');
+      if (error) {
+        tbody.innerHTML = `<tr><td colspan="8" style="color:#ef4444;">${error.message}</td></tr>`;
+        return;
+      }
+      if (!data || data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#94a3b8;">No monitors yet. Create one from the landing page.</td></tr>`;
+        return;
+      }
+
+      const now = new Date();
+      tbody.innerHTML = data.map(m => {
+        const isExpired = m.expires_at && new Date(m.expires_at) < now;
+        let badge;
+        if (!m.is_active) badge = `<span class="badge badge-expired">Inactive</span>`;
+        else if (m.plan_type === 'trial' && isExpired) badge = `<span class="badge badge-expired">Trial Expired</span>`;
+        else if (m.plan_type === 'trial') badge = `<span class="badge badge-trial">72h Trial</span>`;
+        else badge = `<span class="badge badge-active">${m.plan_type}</span>`;
+
+        return `
+          <tr data-id="${m.id}">
+            <td>${m.domain}</td>
+            <td><code>${m.path}</code></td>
+            <td>${m.vector_name}</td>
+            <td><input type="time" class="edit-time" value="${m.preferred_check_time || ''}"></td>
+            <td><input type="text" class="edit-tz" value="${m.timezone || 'UTC'}" placeholder="Europe/Madrid"></td>
+            <td><input type="number" class="edit-max" value="${m.max_checks_per_day || 10}" min="1" max="10"></td>
+            <td>${badge}</td>
+            <td>
+              <button class="save-btn" data-id="${m.id}">Save</button>
+              <button class="danger delete-btn" data-id="${m.id}">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.save-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.id;
+          const row = document.querySelector(`tr[data-id="${id}"]`);
+          const preferred_check_time = row.querySelector('.edit-time').value || null;
+          const timezone = row.querySelector('.edit-tz').value.trim() || 'UTC';
+          const max_checks_per_day = parseInt(row.querySelector('.edit-max').value, 10) || 10;
+
+          const { error } = await supabase
+            .from('monitored_targets')
+            .update({ preferred_check_time, timezone, max_checks_per_day })
+            .eq('id', id);
+
+          const msg = document.getElementById('msg');
+          if (error) msg.innerHTML = `<span style="color:#ef4444;">${error.message}</span>`;
+          else msg.innerHTML = `<span style="color:#22c55e;">Saved.</span>`;
+        });
+      });
+
+      document.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Delete this monitor? This cannot be undone.')) return;
+          const id = btn.dataset.id;
+          const { error } = await supabase.from('monitored_targets').delete().eq('id', id);
+          if (!error) loadMonitors();
+          else alert(error.message);
+        });
+      });
+    }
+
+    loadMonitors();
+  </script>
+</body>
+</html>

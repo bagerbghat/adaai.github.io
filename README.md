@@ -45,7 +45,7 @@ ADAMANTIUM AI runs a scheduled pipeline that:
 
 ## Live demo
 
-The landing page is at [https://tu-usuario.github.io/tu-repo/](https://tu-usuario.github.io/tu-repo/). The dashboard requires authentication (Supabase Auth).
+The landing page is at [https://bagerbghat.github.io/adaai.github.io/](https://bagerbghat.github.io/adaai.github.io/). The dashboard requires authentication (Supabase Auth).
 
 ## Contact
 
